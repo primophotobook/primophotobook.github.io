@@ -193,7 +193,7 @@ body.host-badge #bottombar{padding-right:210px}
   </div>
 
   <div id="stage">
-    <div id="bwrap"><canvas id="gl" width="1264" height="718" class=""></canvas></div>
+    <div id="bwrap"><canvas id="gl" width="1264" height="718"></canvas></div>
     <div id="pins" class=""></div>
     <div id="composer">
       <div class="cm-h" id="cmTitle">New comment</div>
@@ -221,11 +221,11 @@ body.host-badge #bottombar{padding-right:210px}
       <button class="rbtn primary" id="rSend" title="Send your comments to us"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg><span class="rl">Send review</span></button>
     </div>
     <div class="bb-c">
-      <button class="cbtn" id="cf" onclick="goTo(0)" disabled="">⟪</button>
-      <button class="cbtn" id="cp" onclick="flip(-1)" disabled="">‹</button>
-      <div id="pd">Front cover</div>
-      <button class="cbtn" id="cn" onclick="flip(1)">›</button>
-      <button class="cbtn" id="cl" onclick="goTo(99999)">⟫</button>
+      <button class="cbtn" id="cf" onclick="goTo(0)">⟪</button>
+      <button class="cbtn" id="cp" onclick="flip(-1)">‹</button>
+      <div id="pd">Back cover</div>
+      <button class="cbtn" id="cn" onclick="flip(1)" disabled="">›</button>
+      <button class="cbtn" id="cl" onclick="goTo(99999)" disabled="">⟫</button>
     </div>
     <div class="bb-r">
     </div>
@@ -476,9 +476,9 @@ function buildBookMeshes(){
   M.gutR = new THREE.Mesh(unitPlane(1), new THREE.MeshBasicMaterial({ map:makeGutterTex(false), transparent:true, depthWrite:false, color:0x000000 }));
   bookGroup.add(M.gutL); bookGroup.add(M.gutR);
 
-  // spine (rounded back), shown when the book is closed
-  M.spineA = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 28, 1, true, Math.PI, Math.PI), new THREE.MeshStandardMaterial({ color:clothFront, roughness:0.6, side:THREE.DoubleSide }));
-  M.spineB = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 28, 1, true, 0, Math.PI), new THREE.MeshStandardMaterial({ color:clothBack, roughness:0.6, side:THREE.DoubleSide }));
+  // spine (flat, square back), shown when the book is closed
+  M.spineA = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color:clothFront, roughness:0.6 }));
+  M.spineB = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color:clothBack, roughness:0.6 }));
   M.spineA.castShadow = M.spineB.castShadow = true;
   bookGroup.add(M.spineA); bookGroup.add(M.spineB);
 
@@ -553,11 +553,20 @@ function disposeBookMeshes(){
 
 // ── LAYOUT OF THE RESTING SIDES ─────────────────────────────────────────────────
 function setTexMap(mesh, t){ if (mesh.material.map !== t){ mesh.material.map = t; mesh.material.needsUpdate = true; } }
-function placeBlock(mesh, count, z){
-  if (count <= 0){ mesh.visible = false; return; }
-  mesh.visible = true; mesh.scale.set(PW, PH, count * ST); mesh.position.z = z;
-  var arr = mesh.material; arr.tu.repeat.set(count / 64, 1); arr.tv.repeat.set(1, count / 64);
+function placeBlock(mesh, count, z, extra){
+  var h = count * ST + (extra || 0);
+  if (h <= 1e-5){ mesh.visible = false; return; }
+  var n = h / ST;
+  mesh.visible = true; mesh.scale.set(PW, PH, h); mesh.position.z = z;
+  var arr = mesh.material; arr.tu.repeat.set(n / 64, 1); arr.tv.repeat.set(1, n / 64);
 }
+// ── LEVEL OPENINGS ─────────────────────────────────────────────────────────────
+// Every opening lies level: the thinner side's page block is raised to the height of the
+// thicker side, so the left and right pages meet evenly at the fold (like a layflat album
+// lying open). natL/natR = the real stack heights of a view; level(g) = the taller one.
+function natL(g){ var S = sheets.length, h = 0; if (g >= 1) h += BT; for (var k = 1; k < Math.min(g, S); k++) if (!sheets[k].hard) h += ST; if (S >= 2 && g >= S) h += BT; return h; }
+function natR(g){ var S = sheets.length, h = 0; if (S >= 2 && g <= S - 1) h += BT; for (var k = Math.max(g, 1); k < S; k++) if (!sheets[k].hard) h += ST; if (g === 0 && S >= 1) h += BT; return h; }
+function level(g){ return Math.max(natL(g), natR(g)); }
 function placeFace(mesh, gut, face, hardOutside, z){
   if (face === 'empty'){ mesh.visible = false; gut.visible = false; return; }
   mesh.visible = true; setTexMap(mesh, faceTex(face));
@@ -565,23 +574,25 @@ function placeFace(mesh, gut, face, hardOutside, z){
   mesh.position.z = z + 0.0012;
   gut.visible = !hardOutside; gut.scale.set(PW, PH, 1); gut.position.z = z + 0.0022;
 }
-function layoutLeft(g){
+function layoutLeft(g, top){
   var S = sheets.length, z = 0;
   M.fbL.visible = false; M.bbL.visible = false;
   if (g >= 1){ M.fbL.visible = true; M.fbL.position.z = 0; z += BT; }
   var c = 0; for (var k = 1; k < Math.min(g, S); k++) if (!sheets[k].hard) c++;
-  placeBlock(M.blkL, c, z); z += c * ST;
+  var pad = (g >= 1 && top !== undefined) ? Math.max(0, top - natL(g)) : 0;
+  placeBlock(M.blkL, c, z, pad); z += c * ST + pad;
   if (S >= 2 && g >= S){ M.bbL.visible = true; M.bbL.position.z = z; z += BT; }
   var face = g >= 1 ? sheets[g - 1].back : 'empty';
   placeFace(M.topL, M.gutL, face, g === S && S >= 2, z);   // only the back cover art is 'outside'
   return z;
 }
-function layoutRight(g){
+function layoutRight(g, top){
   var S = sheets.length, z = 0;
   M.fbR.visible = false; M.bbR.visible = false;
   if (S >= 2 && g <= S - 1){ M.bbR.visible = true; M.bbR.position.z = 0; z += BT; }
   var c = 0; for (var k = Math.max(g, 1); k < S; k++) if (!sheets[k].hard) c++;
-  placeBlock(M.blkR, c, z); z += c * ST;
+  var pad = (g < S && top !== undefined) ? Math.max(0, top - natR(g)) : 0;
+  placeBlock(M.blkR, c, z, pad); z += c * ST + pad;
   if (g === 0 && S >= 1){ M.fbR.visible = true; M.fbR.position.z = z; z += BT; }
   var face = g < S ? sheets[g].front : 'empty';
   placeFace(M.topR, M.gutR, face, g === 0, z);             // only the front cover art is 'outside'
@@ -590,10 +601,10 @@ function layoutRight(g){
 function placeSpine(g){
   var S = sheets.length, T = heightR(0);
   M.spineA.visible = (g === 0); M.spineB.visible = (g === S && S >= 2);
-  [M.spineA, M.spineB].forEach(function(sp){
-    sp.scale.set(Math.min(T * 0.42, 0.06), BH(), T / 2);
-    sp.position.set(0, 0, T / 2);
-  });
+  // a flat spine: a thin cloth panel across the whole thickness, square to the boards
+  var w = 0.004;
+  M.spineA.scale.set(w, BH(), T); M.spineA.position.set(-w / 2, 0, T / 2);   // closed on the front cover
+  M.spineB.scale.set(w, BH(), T); M.spineB.position.set(w / 2, 0, T / 2);    // closed on the back cover
 }
 function setFootprint(gt){
   var S = sheets.length;
@@ -629,13 +640,21 @@ function shapeSoft(t, dir){
 }
 function setLeafShape(t, dir){
   var z = turn.zFrom + (turn.zTo - turn.zFrom) * t;
+  if (turn.g !== undefined){
+    // keep the opening level while the page turns
+    var top = level(turn.g) + (level(turn.g + 1) - level(turn.g)) * t, th = curHard ? BT : ST;
+    var rest = Math.max(top - th, turn.g >= 1 ? natL(turn.g) : 0, turn.g + 1 < sheets.length ? natR(turn.g + 1) : 0);
+    var hL = layoutLeft(turn.g, rest), hR = layoutRight(turn.g + 1, rest);
+    z = Math.max(hL, hR) + (curHard ? BT / 2 : 0);
+  }
   if (curHard){ M.leafHard.position.z = z; M.leafHard.rotation.y = -Math.PI * t; }
   else { M.leafSoft.position.z = z + 0.0018; shapeSoft(t, dir || 1); }
 }
 
 // ── RENDER A RESTING VIEW ──────────────────────────────────────────────────────
 function setStatic(g){
-  layoutLeft(g); layoutRight(g);
+  var top = level(g);
+  layoutLeft(g, top); layoutRight(g, top);
   M.leafSoft.visible = false; M.leafHard.visible = false;
   placeSpine(g); setFootprint(g);
   bookGroup.position.x = shiftFor(g);
@@ -646,7 +665,7 @@ function setStatic(g){
 function setupTurn(g){
   var s = sheets[g];
   var hL = layoutLeft(g), hR = layoutRight(g + 1);
-  curHard = s.hard;
+  curHard = s.hard; turn.g = g;
   M.spineA.visible = M.spineB.visible = false;
   if (curHard){
     var half = BT / 2;
