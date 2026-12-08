@@ -193,8 +193,8 @@ body.host-badge #bottombar{padding-right:210px}
   </div>
 
   <div id="stage">
-    <div id="bwrap"><canvas id="gl" width="1264" height="718"></canvas></div>
-    <div id="pins"></div>
+    <div id="bwrap"><canvas id="gl" width="1264" height="718" class=""></canvas></div>
+    <div id="pins" class=""></div>
     <div id="composer">
       <div class="cm-h" id="cmTitle">New comment</div>
       <textarea id="cmText" rows="3" placeholder="What should we change here?"></textarea>
@@ -221,9 +221,9 @@ body.host-badge #bottombar{padding-right:210px}
       <button class="rbtn primary" id="rSend" title="Send your comments to us"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg><span class="rl">Send review</span></button>
     </div>
     <div class="bb-c">
-      <button class="cbtn" id="cf" disabled="" onclick="goTo(0)">⟪</button>
-      <button class="cbtn" id="cp" disabled="" onclick="flip(-1)">‹</button>
-      <div id="pd">Front cover</div>
+      <button class="cbtn" id="cf" onclick="goTo(0)">⟪</button>
+      <button class="cbtn" id="cp" onclick="flip(-1)">‹</button>
+      <div id="pd">4 – 5  /  40</div>
       <button class="cbtn" id="cn" onclick="flip(1)">›</button>
       <button class="cbtn" id="cl" onclick="goTo(99999)">⟫</button>
     </div>
