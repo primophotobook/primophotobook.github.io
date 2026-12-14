@@ -64,6 +64,26 @@ body.app .bind{display:inline-flex}
 .bind button.on{background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 body.app .ubtn{display:none}
 
+/* Dan (1.38.0): the 3D book is a viewer only. No comments, review email or Send review. */
+#rAdd,#rList,#rSend,#rset,#rpanel,#pins,#composer,#rmodal,#smodal{display:none!important}
+#ghmodal{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.28);display:none;align-items:center;justify-content:center;font-family:Inter,system-ui,sans-serif}
+#ghmodal.show{display:flex}
+#ghmodal .gh-box{background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.25);width:min(460px,92vw);padding:22px 22px 18px;color:#1d1d1f}
+#ghmodal h3{margin:0 0 4px;font-size:17px;font-weight:600}
+#ghmodal p{margin:0 0 12px;font-size:13px;color:#6e6e73;line-height:1.45}
+#ghmodal label{display:block;font-size:12px;font-weight:600;color:#3a3a3c;margin:10px 0 4px}
+#ghmodal input{width:100%;box-sizing:border-box;border:1px solid #d2d2d7;border-radius:9px;padding:9px 11px;font:inherit;font-size:14px}
+#ghmodal input:focus{outline:none;border-color:#1f9a55;box-shadow:0 0 0 3px rgba(31,154,85,.15)}
+#ghmodal .gh-url{font-size:12px;color:#1f9a55;word-break:break-all;margin-top:6px}
+#ghmodal .gh-msg{font-size:12.5px;margin-top:10px;min-height:18px;color:#6e6e73}
+#ghmodal .gh-msg.err{color:#c0392b}#ghmodal .gh-msg.ok{color:#1f7a45;font-weight:500}
+#ghmodal .gh-bar{height:6px;border-radius:6px;background:#ececf0;overflow:hidden;margin-top:10px;display:none}
+#ghmodal .gh-bar i{display:block;height:100%;width:0;background:#1f9a55;transition:width .2s}
+#ghmodal .gh-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+#ghmodal button{border-radius:980px;padding:8px 16px;font:inherit;font-size:13px;font-weight:500;cursor:pointer;border:1px solid #d2d2d7;background:#fff;color:#1d1d1f}
+#ghmodal button.pri{background:#1f9a55;border-color:#1f9a55;color:#fff}
+#ghmodal button:disabled{opacity:.5;cursor:default}
+
 /* ── CLIENT REVIEW (comment pins + emailed PDF) ── */
 .bb-l,.bb-r{display:flex;align-items:center;gap:6px;min-width:0}
 .bb-l{justify-self:start}.bb-r{justify-self:end}
@@ -150,6 +170,9 @@ body.host-badge #bottombar{padding-right:210px}
 }
 @media (max-width:480px){.tb-c{display:none}}
 @media (max-width:640px){#bottombar{display:flex;justify-content:space-between}.bb-r{display:none}#pd{min-width:0;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#bottombar .rl,.tb-l .rl{display:none}#cf,#cl{display:none}#bottombar .rbtn{padding:8px 10px}#bottombar{gap:4px}.bb-c{gap:4px}.cbtn{padding:8px 10px}#rpanel{width:100%;top:48px}body.host-badge #bottombar{padding-right:12px;padding-bottom:60px}}
+
+body.tablet .ubtn,body.tablet #fs{display:none!important}
+@media (max-width:900px){body.tablet .tb-c{display:none!important}body.tablet #bottombar .rl{display:none!important}body.tablet #fname{display:none}}
 </style></head><body><div id="progress-overlay">
   <svg width="36" height="36" viewBox="0 0 30 30" xmlns="http://www.w3.org/2000/svg">
     <defs><radialGradient id="pg3" cx="40%" cy="35%" r="65%"><stop offset="0%" stop-color="#52d452"></stop><stop offset="100%" stop-color="#2ea82e"></stop></radialGradient></defs>
@@ -166,7 +189,14 @@ body.host-badge #bottombar{padding-right:210px}
       <button class="ubtn" onclick="document.getElementById('fi').click()">Open PDF</button>
       <span class="fname" id="fname">Angelika</span>
       <div id="lw"><div id="lr"></div><span id="lt">Rendering…</span></div>
-      <button class="expbtn" id="exp" onclick="exportClient()" style="display: inline-flex;">Saving…</button>
+      <button class="expbtn" id="exp" onclick="exportClient()" style="display: inline-flex;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        Save for Client
+      </button>
+      <button class="expbtn" id="ghup" onclick="openGithub()" title="Put this book online for your client (replaces the old one if it is a revision)" style="display: inline-flex;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 16l-4-4-4 4"></path><line x1="12" y1="12" x2="12" y2="21"></line><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"></path></svg>
+        Upload to GitHub
+      </button>
       <div class="bind" id="bind" role="group" aria-label="Binding"><button data-b="layflat" class="on">Layflat</button><button data-b="standard">Standard</button></div>
       <button class="expbtn" id="rset" style="display:inline-flex" onclick="openSettings()" title="Where client reviews are emailed">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><polyline points="3 7 12 13 21 7"></polyline></svg>
@@ -193,7 +223,7 @@ body.host-badge #bottombar{padding-right:210px}
   </div>
 
   <div id="stage">
-    <div id="bwrap"><canvas id="gl" width="1264" height="718" class=""></canvas></div>
+    <div id="bwrap"><canvas id="gl" width="1264" height="726" class=""></canvas></div>
     <div id="pins" class=""></div>
     <div id="composer">
       <div class="cm-h" id="cmTitle">New comment</div>
@@ -221,9 +251,9 @@ body.host-badge #bottombar{padding-right:210px}
       <button class="rbtn primary" id="rSend" title="Send your comments to us"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg><span class="rl">Send review</span></button>
     </div>
     <div class="bb-c">
-      <button class="cbtn" id="cf" onclick="goTo(0)" disabled="">⟪</button>
-      <button class="cbtn" id="cp" onclick="flip(-1)" disabled="">‹</button>
-      <div id="pd">Front cover</div>
+      <button class="cbtn" id="cf" onclick="goTo(0)">⟪</button>
+      <button class="cbtn" id="cp" onclick="flip(-1)">‹</button>
+      <div id="pd">40 – ·  /  40</div>
       <button class="cbtn" id="cn" onclick="flip(1)">›</button>
       <button class="cbtn" id="cl" onclick="goTo(99999)">⟫</button>
     </div>
@@ -231,7 +261,7 @@ body.host-badge #bottombar{padding-right:210px}
     </div>
   </div>
 
-  <aside id="rpanel" aria-label="Comments" style="top: 52px; bottom: 51px;">
+  <aside id="rpanel" aria-label="Comments" style="top: 52px; bottom: 43px;">
     <div class="rp-h">
       <div><div class="rp-t">Your comments</div><div class="rp-s" id="rpSub">Pin notes on any page, then send them to us.</div></div>
       <button class="ibtn" id="rpClose" title="Close"><svg viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg></button>
@@ -513,8 +543,10 @@ function buildBookMeshes(){
 }
 
 function initThree(){
-  renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  // Tablet: lighter drawing so turning pages stays smooth (no MSAA, at most 1.5x pixels, smaller shadow map).
+  var TAB = !!window.__PRIMO_TABLET__;
+  renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: !TAB, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, TAB ? 1.5 : 2));
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -533,7 +565,7 @@ function initThree(){
   var fill = new THREE.DirectionalLight(0xfff4e8, 0.1); fill.position.set(2.5, -1, 3); scene.add(fill);
   keyLight = new THREE.DirectionalLight(0xfffaf2, 0.52);
   keyLight.position.set(-1.6, 2.4, 4.2); keyLight.castShadow = true;
-  keyLight.shadow.mapSize.width = 2048; keyLight.shadow.mapSize.height = 2048;
+  keyLight.shadow.mapSize.width = keyLight.shadow.mapSize.height = window.__PRIMO_TABLET__ ? 1024 : 2048;
   keyLight.shadow.camera.near = 0.5; keyLight.shadow.camera.far = 20;
   keyLight.shadow.bias = -0.0004; keyLight.shadow.normalBias = 0.01; keyLight.shadow.radius = 4;
   scene.add(keyLight);
@@ -958,16 +990,19 @@ document.addEventListener('keydown', function(e){
   if ((e.key === 'f' || e.key === 'F') && document.activeElement.tagName !== 'INPUT') fsBtn.click();
 });
 // ── EXPORT: SAVE FOR CLIENT (standalone .html) ─────────────────────────────────
+function pageSources(){
+  return (pageSrc.length === N && pageSrc.every(Boolean)) ? pageSrc.slice() : pageTextures.map(function(t){
+    var im = t.image, c = im;
+    if (!(im instanceof HTMLCanvasElement)){ c = document.createElement('canvas'); c.width = im.naturalWidth || im.width; c.height = im.naturalHeight || im.height; c.getContext('2d').drawImage(im, 0, 0); }
+    return c.toDataURL('image/jpeg', 0.85);
+  });
+}
 function exportClient(){
   if (!N) return;
   var btn = document.getElementById('exp'); var label = btn.innerHTML; btn.innerHTML = 'Saving…';
   setTimeout(function(){
     try {
-      var pages = (pageSrc.length === N && pageSrc.every(Boolean)) ? pageSrc.slice() : pageTextures.map(function(t){
-        var im = t.image, c = im;
-        if (!(im instanceof HTMLCanvasElement)){ c = document.createElement('canvas'); c.width = im.naturalWidth || im.width; c.height = im.naturalHeight || im.height; c.getContext('2d').drawImage(im, 0, 0); }
-        return c.toDataURL('image/jpeg', 0.85);
-      });
+      var pages = pageSources();
       var base = window.__PRIMO_TITLE__ || (document.getElementById('fname').textContent || 'photobook').replace(/\.pdf$/i, '');
       setCommentMode(false); closeComposer(); togglePanel(false);
       if (window.primoBook && window.primoBook.saveFolder){ saveClientFolder(pages, base, btn, label); return; }
@@ -985,15 +1020,84 @@ function exportClient(){
 // <Client>/index.html (small) + <Client>/pages/001.js … (one page each, well under GitHub's 25 MB).
 // Pages are tiny scripts, not .jpg files, so the book also opens straight from the folder (file://).
 function folderName(t){ return String(t || 'Photobook').replace(/[\\\/:*?"<>|#%&{}$!'@+`=]+/g, ' ').trim().replace(/\s+/g, '_') || 'Photobook'; }
-function saveClientFolder(pages, base, btn, label){
+function clientFiles(pages, base){
   var files = [], names = [];
   pages.forEach(function(src, i){
     var name = 'pages/' + ('00' + (i + 1)).slice(-3) + '.js';
     names.push(name);
     files.push({ path:name, text:'__PRIMO_PAGE__(' + i + ',' + JSON.stringify(src) + ');\n' });
   });
-  var html = buildClientHTML(names, PW / PH, base, true);
-  files.unshift({ path:'index.html', text:html });
+  files.unshift({ path:'index.html', text:buildClientHTML(names, PW / PH, base, true) });
+  return files;
+}
+// ── UPLOAD TO GITHUB (inside Primo): same folder as Save for Client, straight onto the client pages site.
+var ghTimer = 0, ghBusy = false, ghLast = '';
+function ghBase(){ return window.__PRIMO_TITLE__ || 'Photobook'; }
+function ghMsg(t, cls){ var m = $('ghmsg'); m.textContent = t || ''; m.className = 'gh-msg' + (cls ? ' ' + cls : ''); }
+function ghCheck(){
+  var name = folderName($('ghname').value);
+  $('ghurl').textContent = '';
+  if (!name) return;
+  window.primoBook.githubCheck(name).then(function(r){
+    if (folderName($('ghname').value) !== r.folder || ghBusy) return;
+    $('ghurl').textContent = r.url;
+    if (!r.configured) { ghMsg('GitHub is not set up yet: in Primo open Settings › Client pages on GitHub and add your token.', 'err'); $('ghgo').disabled = true; return; }
+    $('ghgo').disabled = false;
+    $('ghgo').textContent = r.exists ? 'Upload revision' : 'Upload';
+    ghMsg(r.exists ? 'This folder is already online. Uploading replaces it with this version (same link).' : 'New client folder.');
+  }, function(err){ if (!ghBusy) ghMsg((err && err.message || String(err)).replace(/^Error invoking remote method '[^']+': (Error: )?/, ''), 'err'); });
+}
+function openGithub(){
+  if (!N || !(window.primoBook && window.primoBook.githubUpload)) return;
+  ghBusy = false;
+  $('ghname').value = ghLast || folderName(ghBase());
+  $('ghbar').style.display = 'none'; $('ghcopy').style.display = 'none'; $('ghopen').style.display = 'none';
+  $('ghgo').style.display = ''; $('ghgo').disabled = false; $('ghgo').textContent = 'Upload'; $('ghname').disabled = false;
+  ghMsg('Checking GitHub…');
+  $('ghmodal').classList.add('show');
+  setTimeout(function(){ $('ghname').focus(); $('ghname').select(); }, 30);
+  ghCheck();
+}
+function closeGithub(){ if (!ghBusy) $('ghmodal').classList.remove('show'); }
+function uploadGithub(){
+  var name = folderName($('ghname').value);
+  if (!name || ghBusy) return;
+  ghBusy = true; ghLast = name;
+  $('ghgo').disabled = true; $('ghname').disabled = true; $('ghclose').disabled = true;
+  $('ghbar').style.display = 'block'; $('ghbar').firstChild.style.width = '2%';
+  ghMsg('Preparing pages…');
+  setTimeout(function(){
+    var files;
+    try { files = clientFiles(pageSources(), ghBase()); } catch (err) { ghBusy = false; $('ghclose').disabled = false; ghMsg('Could not prepare the pages: ' + err.message, 'err'); return; }
+    var off = window.primoBook.onProgress(function(p){
+      $('ghbar').firstChild.style.width = Math.max(2, Math.round(p.done / Math.max(1, p.total) * 100)) + '%';
+      ghMsg('Uploading ' + Math.min(p.done, p.total) + ' of ' + p.total + '…');
+    });
+    window.primoBook.githubUpload(name, files).then(function(r){
+      off(); ghBusy = false; $('ghclose').disabled = false; $('ghname').disabled = false;
+      $('ghbar').firstChild.style.width = '100%';
+      $('ghurl').textContent = r.url;
+      $('ghgo').style.display = 'none';
+      $('ghcopy').style.display = ''; $('ghopen').style.display = '';
+      $('ghcopy').onclick = function(){ navigator.clipboard.writeText(r.url).then(function(){ ghMsg('Link copied. Send it to your client.', 'ok'); }); };
+      $('ghopen').onclick = function(){ window.primoBook.openUrl(r.url); };
+      ghMsg((r.revision ? 'Revision uploaded: the old book was replaced.' : 'Uploaded.') + ' The link works in about a minute.', 'ok');
+    }, function(err){
+      off(); ghBusy = false; $('ghclose').disabled = false; $('ghname').disabled = false; $('ghgo').disabled = false;
+      $('ghbar').style.display = 'none';
+      ghMsg('Upload failed: ' + (err && err.message || String(err)).replace(/^Error invoking remote method '[^']+': (Error: )?/, ''), 'err');
+    });
+  }, 40);
+}
+if ($('ghmodal')) {
+  $('ghclose').onclick = closeGithub;
+  $('ghgo').onclick = uploadGithub;
+  $('ghname').addEventListener('input', function(){ clearTimeout(ghTimer); ghTimer = setTimeout(ghCheck, 400); });
+  $('ghname').addEventListener('keydown', function(e){ if (e.key === 'Enter') uploadGithub(); if (e.key === 'Escape') closeGithub(); });
+  $('ghmodal').addEventListener('mousedown', function(e){ if (e.target === $('ghmodal')) closeGithub(); });
+}
+function saveClientFolder(pages, base, btn, label){
+  var files = clientFiles(pages, base);
   window.primoBook.saveFolder(folderName(base), files).then(function(where){
     btn.innerHTML = label;
     if (where) showHint(reviewEndpoint() ? 'Saved: upload the whole folder to GitHub' : 'Saved. Review email is not set up yet, so clients can only download their review PDF');
@@ -1036,6 +1140,8 @@ function startClient(){
     document.body.classList.add('app');
     document.getElementById('fname').textContent = window.__PRIMO_TITLE__ || '';
     document.getElementById('exp').style.display = 'inline-flex';
+    if (window.primoBook && window.primoBook.githubUpload) document.getElementById('ghup').style.display = 'inline-flex';
+    if (window.__PRIMO_TABLET__) document.body.classList.add('tablet');
     paintBinding();
   } else {
     var l = document.querySelector('.tb-l'); if (l) l.style.visibility = 'hidden';
@@ -1080,7 +1186,13 @@ function bindPages(pages){
     img.src = src;
   });
 }
-if (window.__PRIMO_CLIENT__){ window.addEventListener('load', startClient); }
+var clientStarted = false;
+function startClientOnce(){ if (clientStarted) return; clientStarted = true; startClient(); }
+if (window.__PRIMO_CLIENT__){
+  window.addEventListener('load', startClientOnce);
+  // Tablet: the page is written into a frame and web fonts may never answer offline; start when the page is parsed.
+  if (window.__PRIMO_TABLET__){ document.addEventListener('DOMContentLoaded', startClientOnce); setTimeout(function(){ if (document.readyState !== 'loading') startClientOnce(); }, 1500); }
+}
 
 
 // ── CLIENT REVIEW: comment pins + PDF emailed to the studio ────────────────────
